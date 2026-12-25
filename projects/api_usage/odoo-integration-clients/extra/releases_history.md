@@ -1,5 +1,11 @@
 # Release History
 
+## v0.1.1
+
+### New features and improvements:
+* Upgrade dependencies, and Python version to 3.15.
+
+
 ## v0.0.6
 
 ### New features and improvements:

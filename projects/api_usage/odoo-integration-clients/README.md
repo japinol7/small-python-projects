@@ -2,7 +2,7 @@
     Odoo integration clients in Python using json-2, json-rpc, and xml-rpc.
 <br>
 
-	version: 0.0.6
+	version: 0.1.1
 	author: Joan A. Pinol
 	author_nickname: japinol
 	author_gitHub: japinol7
@@ -11,8 +11,8 @@
 
 	Dependencies:
       * requests
-	Python requires: 3.13 or greater.
-    Tested against Odoo 19.0 CE and PostgreSQL 18.1.
+	Python requires: 3.15 or greater.
+    Tested against Odoo 19.0 CE and PostgreSQL 18.7.
 <br>
 
 
@@ -33,11 +33,11 @@
   * odoo_client   -> Te odoo client with the API interface
   * simple_json2  -> The underlying json-2 client and connection.
 * odoo-json2x
-  * Simple json-2 client using 'httpx' as the underlying transport.
+  * Simple json-2 client using 'httpx2 as the underlying transport.
   * odoo_client   -> Te odoo client with the API interface
   * simple_json2  -> The underlying json-2 client and connection.
 * odoo-json2xa
-  * More advanced json-2 client using 'httpx' as the underlying transport, <br>
+  * More advanced json-2 client using 'httpx2 as the underlying transport, <br>
     with support for some advanced features.
   * odoo_client   -> Te odoo client with the API interface
   * simple_json2  -> The underlying json-2 client and connection.
