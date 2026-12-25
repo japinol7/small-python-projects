@@ -1,0 +1,9 @@
+[project]
+name = "erp-invoice-model"
+version = "0.0.3"
+description = "erp-invoice-model"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = [
+    "ruff>=0.17.5",
+]
