@@ -1,0 +1,599 @@
+# Ubuntu
+
+> Reboot the system
+reboot
+
+> Power off the system
+poweroff
+
+> Gnome scans all files using Tracker to make search faster.
+  You may want to tell Tracker to not scan the files on a given file system
+  Just add a file on the directory with the name .trackerignore:
+  sudo touch .trackerignore
+
+  > To apply changes without reboot
+  tracker3 reset --filesystem
+  tracker3 daemon -t
+
+  > Check Tracker’s current status
+  tracker3 status
+
+  > search logs for whether /mnt/dev/repos is skipped
+  journalctl --user -u tracker-miner-fs
+
+
+> Install fonts
+  > Copy the font files inside a new folder
+    with the name of the font
+    > Path for OpenType fonts:
+      /usr/share/fonts/opentype
+    > Path for TrueType fonts:
+      /usr/share/fonts/truetype
+  > After this, update the font cache
+    fc-cache -f -v
+
+
+
+> Update all packages
+sudo apt update -y && sudo apt upgrade -y
+
+> update all packages and system
+sudo apt full-upgrade -y
+
+
+------
+> Remove unwanted APT repository -PPA- from Ubuntu:
+  > Example: Remove neovim ppa unstable sources
+  $ sudo add-apt-repository --remove ppa:neovim-ppa/unstable
+  $ sudo apt update -y && sudo apt upgrade -y
+
+> Sometimes (especially on 24.04+ with DEB822 format), you need to remove the file manually:
+  $ ls /etc/apt/sources.list.d/
+  > Look for something like:
+    neovim-ppa-unstable.sources
+    $ sudo rm /etc/apt/sources.list.d/neovim-ppa-unstable.*
+  $ sudo apt update -y && sudo apt upgrade -y
+
+
+------
+> process management and monitoring
+  > top
+  > htop
+    > sudo apt install htop
+  > btop
+    > sudo snap install btop
+    > sudo apt install btop
+    > URL:  https://github.com/aristocratos/btop
+  > nvtop -
+    > sudo apt install nvtop
+  > GPU Monitoring
+      > nvtop - NVIDIA GPU top
+        > sudo apt install nvtop
+      > URL:  https://github.com/Syllo/nvtop
+  > NVIDIA GPU Monitoring
+      > nvidia-smi
+        > nvidia-smi
+        > watch -n 1 nvidia-smi
+  > AMD GPU Monitoring
+      > nvtop - AMD GPU top
+        > sudo apt install amdgpu_top
+
+--
+> find examples
+find . -name "*.pyc" -type f -print
+find . -name "*.pyc" -type f -delete
+
+# find using insensitive case
+find . -iname "test" -type f -print
+
+# find only the current directory
+find . -iname "test" -maxdepth 1 -type f -print
+
+# find current directory + immediate subdirectories
+find . -iname "test" -maxdepth 2 -type f -print
+
+# find exactly 2 levels deep
+find . -iname "test" -mindepth 2 -maxdepth 2 -type f -print
+
+# find directories called "node_modules"
+find . -type d -name 'node_modules' -print
+
+# find empty directories
+find . -type d -empty -print
+
+# find all Python files
+find . -type f -name '*.py' -print
+
+# find all JavaScript and TypeScript files
+find . -type f \( -name '*.js' -o -name '*.ts' \) -print
+
+# find Python files, but ignore .venv
+find . -type f -name '*.py' -not -path './.venv/*' -print
+
+
+# find directories to delete
+find . -type d -name ".claude" -prune -print
+find . -type d -name ".vscode" -prune -print
+
+# find and delete directories:
+find . -type d -name ".claude" -prune -exec rm -rf -- {} +
+find . -type d -name ".vscode" -prune -exec rm -rf -- {} +
+
+- Explanation:
+  - find . — searches from the current directory recursively.
+  - -type d — matches directories only.
+  - -name ".vscode" — matches directories named .vscode.
+  - -prune — prevents searching inside matched directories.
+  - -exec rm -rf -- {} + — recursively deletes all matches.
+
+
+# find Python files, but ignore .venv and .node_modules
+find . -type f -name '*.py' \
+  -not -path './.venv/*' \
+  -not -path './node_modules/*' \
+  -print
+
+# find, but don't descend into .git, node_modules, or .venv; otherwise, find Python files.
+find . \
+  -type d \( -name .git -o -name node_modules -o -name .venv \) -prune \
+  -o -type f -name '*.py' -print
+
+
+
+# find modified within the last day (24 hours)
+find . -type f -mtime -1 -print
+
+  > mtime = modification time measured in days
+  > mmin  = modification time measured in minutes
+  >
+  > -mtime  1  -> files with an age of 1 day (approximately)
+  > -mtime -1  -> less than 1 day old
+  > -mtime +1  -> more than 1 day old
+
+# find modified within the last 7 days
+find . -type f -mtime -7 -print
+
+  > modified less than 7 × 24-hour periods ago
+
+# find modified within the last 60 minutes
+find . -type f -mmin -60 -print
+
+
+
+# find larger than 100 MB
+find . -type f -size +100M -print
+
+# find smaller than 1 KB
+find . -type f -size -1k -print
+
+# find large files and show their sizes
+find . -type f -size +100M -exec ls -lh {} +
+
+
+# find first see what would be deleted
+find . -name '*.pyc' -type f -print
+
+# find then actually delete them
+find . -name '*.pyc' -type f -delete
+
+# find and delete empty directories
+find . -type d -empty -delete
+
+
+# show details for all Python files
+find . -type f -name '*.py' -exec ls -lh {} +
+
+# count lines in all Python files
+find . -type f -name '*.py' -exec wc -l {} +
+
+
+# find all the requirements.txt files that have the text htmx in any line
+find . -name 'requirements.txt' -type f -exec grep -l 'htmx' {} +
+
+  > {} means "insert the filenames here.
+  > + means "give me as many filenames as practical in each command invocation.
+  > The \; version is useful to understand too, 
+    but + is generally preferable for efficiency 
+    when the command supports multiple arguments.
+    $ find . -name 'requirements.txt' -type f -exec grep -l 'htmx' {} \;
+    So, this is less efficient.
+
+# find all the requirements.txt files only 2 levels deep that have the text htmx in any line
+find . -maxdepth 2 -type f -name 'requirements.txt' -exec grep -l 'htmx' {} +
+
+# find all the requirements.txt files only 2 levels deep that have the text htmx in any line
+# showing the very lines, so we can see the htmx version
+find . -maxdepth 2 -type f -name 'requirements.txt' -exec grep -Hin 'htmx' {} +
+
+  > -H → show the filename
+  > -i → case-insensitive (htmx, HTMX, Htmx, etc.)
+  > -n → show the line number
+
+# find all the requirements.txt files only 2 levels deep that have the text htmx in any line
+# showing the very lines, so we can see the htmx version
+# regex here avoid accidentally matching something like some-other-htmx-related-package
+find . -maxdepth 2 -type f -name 'requirements.txt' -exec grep -HinE '(^|[[:space:]]|[-_])htmx([<>=!~]|[[:space:]]|$)'
+
+
+# search all Python files for "TODO"
+find . -type f -name '*.py' -exec grep -nH 'TODO' {} +
+
+# search case-insensitively
+find . -type f -name '*.py' -exec grep -niH 'todo' {} +
+
+# search recursively, excluding .venv
+find . -type f -name '*.py' \
+  -not -path './.venv/*' \
+  -exec grep -niH 'todo' {} +
+
+
+# find executable files
+find . -type f -executable -print
+
+# find files that are writable
+find . -type f -writable -print
+
+# find all symbolic links
+find . -type l -print
+
+# find all symbolic links and then ls
+find . -type l -exec ls -lh {} +
+
+
+
+
+
+
+
+------
+> grep examples
+dpkg -l | grep postgres
+
+# grep using extended regex
+# Allows you to use extended regular expressions like ?, +, |, etc
+grep -E "[0-9]{3}-[0-9]{3}-[0-9]{4}" FILE_NAME
+grep -E 'is (a|not)' FILE_NAME
+
+# print lines with 'ERROR' text in a file
+grep 'ERROR' FILE_NAME
+
+# same, but case insensitive
+grep -i 'error' FILE_NAME
+
+# print lines with 'ERROR' text not in a file
+grep -v -i 'error' FILE_NAME
+
+# count lines with 'ERROR' text in a file
+grep -c -i 'error' FILE_NAME
+
+# grep extended regex to search for more than one text
+grep -E -i 'error|warn' FILE_NAME
+
+# grep for htmx changes from version 2.x to version 4.x
+grep -RniE 'hx-|htmx|HX-' templates/
+  > -R  -> Search recursively through directories
+  > -n  -> Print the line number where the match occurs
+  > -i  -> ignore case - Makes the search case-insensitive
+  > -E  -> extended regular expressions (ERE)
+
+
+------
+> sed examples
+# substitute all words 'unix' to 'linux' everywhere in the line (g)
+sed 's/unix/linux/g' FILE_NAME
+
+# use : as delimiter instead of /
+sed 's:unix:linux:g' FILE_NAME
+
+# remove the third line
+sed '3d' FILE_NAME
+
+# add one line after the second line
+sed '2a\
+This line will be inserted after the second line.
+' FILE_NAME
+
+# Print only the lines that match the word unix
+sed -n '/unix/p' FILE_NAME
+
+# filter lines on the current directory that match the text 'example'
+ll | sed -n '/example/p'
+
+
+
+------
+> activate sudo
+sudo -i
+
+> ssh
+ssh ec2-user@odoo-qa-your_username-1.dev.your_username.com
+ssh-add
+
+> chmod examples
+sudo chmod -r 777 db
+sudo chmod 777 db -R
+
+> various
+less /var/log/odoo/odoo.log
+vim file.txt
+mkdir folder
+rm -d folder
+
+> delete directory and subdirectories:
+rm -r folder
+rm -rf folder
+
+> scp download folder
+scp -r ec2-user@odoo-qa-your_username-1.dev.your_username.com:/usr/share/odoo/addons_extra/addons_custom/jap_sale .
+
+> Echo last command return code. 0, if the command exited without errors.
+echo $?
+
+
+
+>  rsync or remote synchronization is a software utility that efficiently 
+   sync files and directories between two hosts
+$ sudo apt install rsync
+
+
+> Install build essential development tools
+sudo apt install build-essential make gcc ripgrep unzip git xclip
+
+> Unzip zip files
+unzip FILE_NAME.zip
+
+> Modify file update timestamp or create the file if it does not exist
+touch FILE_NAME
+
+
+> stat command examples
+# Displays information like file size, inode, access permissions,
+# SELinux context, creation/modification times, file type, device location,
+# number of links, and ownership
+stat FILE_NAME
+
+# Note: File Access Date in Linux is only updated by default after a read that follows a write,
+# for performance reasons. It does not update for a read following another read.
+
+
+> Check disk partition space
+df -h
+
+
+> List system programm/service crash report files
+ls -lh /var/crash
+
+
+> List USB buses and the devices connected to them.
+lsusb
+
+
+............
+> How to check the current frequency of auto SSD trimming
+systemctl status fstrim.timer
+
+  > Output exammple:
+   ● fstrim.timer - Discard unused filesystem blocks once a week
+       Loaded: loaded (/usr/lib/systemd/system/fstrim.timer; enabled; preset: enabled)
+       Active: active (waiting) since Fri 2025-10-10 18:43:53 CEST; 4h 47min ago
+      Trigger: Mon 2025-10-13 00:03:21 CEST; 2 days left
+     Triggers: ● fstrim.service
+         Docs: man:fstrim
+
+
+> To see when it last ran, do this
+sudo systemctl list-timers fstrim.timer
+> or do this
+sudo journalctl -u fstrim.service --since "1 month ago"
+
+
+> Manually trim all supported mounted filesystems
+sudo fstrim -av
+
+> Note: While manual trimming is possible, modern Ubuntu versions
+  typically enable periodic TRIM automatically via systemd-fstrim.timer,
+  which runs weekly. Manual trimming is generally not required
+  unless you have specific performance concerns or are troubleshooting.
+............
+
+
+
+............
+> Check the system information
+$ uname -a
+
+> Check the kernel release system information
+$ uname -r
+$ uname --release
+6.17.0-35-generic
+............
+
+
+
+............
+## Tunnel example through bastion to EC2 stack
+
+--
+# Method 1: Open a new terminal in your home directory and run this command
+# adapted to your bastion url:
+# ssh -J bastion_url user@qa_instance_url
+$ ssh -J your_username@bastion-us-east-1.company-apps.com ec2-user@qa-1-us-east-1.company-apps.com
+
+
+--
+# Method 2: Open a new terminal in your home directory and run this command
+# adapted to your QA IP and key file:
+$ eval $(ssh-agent)
+$ ssh-add .ssh/id_rsa
+$ ssh -A your_username@bastion-us-east-1.company-apps.com
+
+Inside bastion terminal:
+$ ssh ec2-user@QA_PRIVATE_IPV4_ADDRESS
+
+# Note: You can find this Private IPv4 ip in the instances page of the AWS web console.
+
+
+--
+# -------------------------------
+# Download file from QA through bastion to local
+scp -J your_username@bastion-us-east-1.company-apps.com odoo@odoo19dev-int.dev.companyapps.com:tmp/addons_jp.zip .
+
+# Download directory from QA through bastion to local
+scp -r -J your_username@bastion-us-east-1.company-apps.com odoo@odoo19dev-int.dev.companyapps.com:tmp .
+
+# Upload file from local to QA through bastion
+scp -J your_username@bastion-us-east-1.company-apps.com addons_jp.zip odoo@odoo19dev-int.dev.companyapps.com:tmp/
+
+# Create and unzip a zip file with a directory's content
+zip -r addons_jp.zip addons
+unzip addons_jp.zip
+# -------------------------------
+
+
+
+# -------------------------------
+# Install the proprietary drivers for NVIDIA, etc
+sudo ubuntu-drivers autoinstall
+
+  # Reboot and verify NVIDIA GPU activity like this
+  nvidia-smi
+
+  # Enable persistent GPU mode (reduces driver init delays):
+  sudo nvidia-smi -pm 1
+# -------------------------------
+
+
+
+# -------------------------------
+# CPU performance tweaks
+# ---
+
+# Switch to performance governor
+sudo apt install cpufrequtils -y
+
+# Then set:
+echo 'GOVERNOR="performance"' | sudo tee /etc/default/cpufrequtils
+sudo systemctl disable ondemand
+sudo systemctl enable cpufrequtils
+# -------------------------------
+
+
+
+# -------------------------------
+# SSD & I/O Optimizations
+# ---
+
+# Enable TRIM (extends SSD lifespan, keeps performance steady):
+# Runs weekly by default.
+sudo systemctl enable fstrim.timer
+
+# Mount options for SSDs in /etc/fstab:
+# Add noatime,discard (or just noatime if you rely on fstrim). Example
+UUID=xxxx-repos /repos ext4 defaults,noatime 0 2
+# -------------------------------
+
+
+
+# -------------------------------
+# RAM / Swap Tweaks
+# ---
+
+# With 32 or 64 GB RAM, you can reduce swappiness
+# (so the system prefers RAM over swap):
+# (default is 60).
+echo "vm.swappiness=10" | sudo tee -a /etc/sysctl.conf
+
+
+# increase file caching
+echo "vm.vfs_cache_pressure=50" | sudo tee -a /etc/sysctl.conf
+
+# For extra responsiveness, enable zram
+# (Ubuntu 24.04 usually does this automatically).
+# Check it anyway
+systemctl status zramswap
+# -------------------------------
+
+
+
+# -------------------------------
+# System Service Optimization
+# ---
+
+# List enabled services:
+systemctl list-unit-files --state=enabled
+
+# Disable what you don’t use
+# (example: cups if you don’t print):
+sudo systemctl disable cups
+# -------------------------------
+
+
+
+# -------------------------------
+# Install system essential software for developers
+sudo apt update -y && sudo apt upgrade -y
+sudo apt install build-essential git curl wget htop nvtop neofetch unzip p7zip-full -y
+
+
+sudo apt update -y && sudo apt upgrade -y \
+    build-essential cmake ninja-build pkg-config \
+    git curl wget unzip zip tar p7zip-full \
+    software-properties-common \
+    htop nvtop tree jq \
+    openjdk-21-jdk \
+    gnome-tweaks
+# -------------------------------
+
+
+
+
+
+
+# -------------------------------
+# Copy directories recursively and be aware that all has been copied
+
+> Dry run first, if you want to double-check what would happen:
+rsync -ah --info=progress2 --checksum --dry-run /home/youruser/MyData/ /media/youruser/USB/
+
+> Copy directories recursively maintaining permissions:
+rsync -ah --info=progress2 --checksum --fsync /home/youruser/MyData/ /media/youruser/USB/
+
+> Copy directories recursively without permissions for exFAT drives:
+rsync -ah --info=progress2 --checksum --fsync --no-perms --no-owner --no-group /home/youruser/MyData/ /media/youruser/USB/
+
+> After copy is completed:
+  > $ sync
+  > Then, eject using Nautilus
+# -------------------------------
+
+
+
+
+
+
+# -------------------------------
+  > CLI commands to check video info and copy video
+    to a different video container (ex: MP4)
+    > Check info of input.mkv video file
+      $ ffprobe -hide_banner input.mkv
+    > Remux the input.mkv video file to MP4 with no video or audio re-encoding
+      $ ffmpeg -i input.mkv -c copy output.mp4
+      > -c copy means no video or audio re-encoding whatsoever.
+        It just changes the container, so the conversion should take
+        only a few seconds even for a long recording.
+
+  > CLI commands to convert webp images to jpg
+    > Convert a single image
+      $ ffmpeg -i input.webp output.jpg
+    > Batch convert all WebP files in a directory
+      $ for f in *.webp; do ffmpeg -i "$f" "${f%.webp}.jpg"; done
+# -------------------------------
+
+
+
+
+
+
+
+
+.

@@ -1,0 +1,32 @@
+# Install 7zip on Ubuntu
+sudo apt install p7zip-full -y
+
+# Optional install to also get the RAR archive support:
+sudo apt install p7zip-rar -y
+
+# Regular command: 7z
+# Command with minimal dependencies: 7za
+
+# Extract a zip or .7z file with full paths
+7z x FILE_NAME_ZIP
+
+# Zip a folder as a zip file
+7z a -tzip OUTPUT_FILE_NAME.zip INPUT_DIRECTORY_TO_COMPRESS/
+
+# Zip a folder as a zip file setting a password with AES-256 encryption
+7z a -tzip -p -mem=AES256 OUTPUT_FILE_NAME.zip INPUT_DIRECTORY_TO_COMPRESS/
+
+
+# Extract several zip files representing directories with full paths, 
+# each on their own directory
+for file in *.zip; do 7z x "$file" -p'PASSWORD'; done
+
+
+# Compress setting a password with AES-256 encryption 
+# several zip files representing directories with full paths, 
+# each on their own directory
+for dir in */; do 7z a -tzip -p'PASSWORD' -mem=AES256 "${dir%/}.zip" "$dir"; done
+
+
+
+.
