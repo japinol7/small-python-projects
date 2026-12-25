@@ -1,9 +1,9 @@
 [project]
 name = "odoo-oca-odoorpc-integration-ex"
-version = "0.0.5"
+version = "0.0.7"
 description = "odoo-oca-odoorpc-integration-ex"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 dependencies = [
     "odoorpc>=0.10.1,<2",
 ]

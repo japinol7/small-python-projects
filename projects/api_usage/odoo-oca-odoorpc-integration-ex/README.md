@@ -2,7 +2,7 @@
     Odoo integration examples in Python using OdooRPC from the OCA.
 <br>
 
-	version: 0.0.5
+	version: 0.0.7
 	author: Joan A. Pinol
 	author_nickname: japinol
 	author_gitHub: japinol7
@@ -11,8 +11,8 @@
 
 	Dependencies:
       * OdooRPC
-	Python requires: 3.13 or greater.
-    Tested against Odoo 18.0 CE.
+	Python requires: 3.15 or greater.
+    Tested against Odoo 18.0 CE and 19.0 CE.
 <br>
 
 
