@@ -15,12 +15,12 @@ def print_test_result(result, expected):
 
 def pretty_dict_print(d, indent=0):
     for key, value in d.items():
-        print('\t' * indent, f"{str(key):22}", '-->', end='')
+        print('\t' * indent, f"{key!s:22}", '-->', end='')
         if isinstance(value, dict):
-            print('')
+            print()
             pretty_dict_print(value, indent + 1)
         else:
-            print('\t' * (indent + 1), '{:>10}'.format(str(value)))
+            print('\t' * (indent + 1), f'{value!s:>10}')
 
 
 def pretty_dict_to_string(
@@ -28,7 +28,7 @@ def pretty_dict_to_string(
         res='', first_time=True
     ):
     for key, value in d.items():
-        res = '%s%s%s%s' % (res, '\t' * indent, f"{str(key):28}", '-->')
+        res = '%s%s%s%s' % (res, '\t' * indent, f"{key!s:28}", '-->')
         if isinstance(value, dict):
             res = '%s\n' % res
             res = '%s%s' % (res, pretty_dict_to_string(
