@@ -1,0 +1,9 @@
+beautifulsoup4>=4.15.0
+lxml>=6.2.1
+matplotlib>=3.11.2
+pillow>=13.0.0
+plotly>=7.3.0
+pytest>=9.2.0
+pytest-mock>=3.17.0
+requests>=2.34.2
+xlsxwriter>=3.3.7
