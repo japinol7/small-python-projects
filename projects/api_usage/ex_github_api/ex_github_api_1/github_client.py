@@ -1,9 +1,15 @@
 from collections.abc import Sequence
+from time import sleep
+
 import requests
 
 from tools.logger import logger
 from tools.logger.logger import log
-from config import GITHUB_API_BASE_URI, GITHUB_API_VERSION, GITHUB_API_PER_PAGE
+from config import (
+    GITHUB_API_BASE_URI,
+    GITHUB_API_VERSION,
+    GITHUB_API_PER_PAGE,
+    )
 
 VOTE_COUNT_MIN = 5
 POPULARITY_COUNT_MIN = 2
@@ -58,10 +64,18 @@ class GithubClient:
 
     def _init(self):
         self.headers = {
-            'Authorization': f"Bearer {self.api_token}",
             'Content-Type': 'application/vnd.github+json',
             'X-GitHub-Api-Version': GITHUB_API_VERSION,
             }
+
+        if self.api_token:
+            self.headers.update({
+                'Authorization': f"Bearer {self.api_token}",
+                })
+            return
+
+        log.info("No token provided. Continuing unauthenticated "
+                 "(public repos only). Rate limits may apply.")
 
     def _get_response(self):
         try:
@@ -95,6 +109,37 @@ class GithubClient:
         log.info(f"Get public repos for user: {user}")
         self.url = f"{self.base_uri}/users/{user}/repos"
         return self.get_resource_info('repos')
+
+    def get_contributor_stats(self, repo, owner, retries=8):
+        """Fetch contributor statistics from GitHub API.
+        Retries while GitHub generates stats.
+        """
+        url = f"https://api.github.com/repos/{owner}/{repo}/stats/contributors"
+
+        log.info(f"Fetch contributor stats for {owner}/{repo} ...")
+        for i in range(retries):
+            response = requests.get(url, headers=self.headers)
+            if response.status_code == 202:
+                wait = min(5 + i * 2, 20)
+                log.info(f"GitHub is generating stats (retry {i + 1}/{retries}). "
+                         f"Waiting {wait}s...")
+                sleep(wait)
+                continue
+            elif response.status_code == 200:
+                return response.json()
+            elif response.status_code == 404:
+                msg = "Repository not found or access denied " \
+                      "(check repo name or permissions)."
+                log.error(msg)
+                raise GithubError(msg)
+            else:
+                msg = f"Error {response.status_code}: {response.text}"
+                log.error(msg)
+                raise GithubError("")
+
+        msg = "Failed to retrieve stats after multiple retries."
+        log.error(msg)
+        raise GithubError(msg)
 
 
 def example_of_usage():
@@ -149,7 +194,8 @@ def example_of_usage():
     owner = 'nasa'
     repo = 'OnAIR'
 
-    client = GithubClient(api_token=utils.read_file_as_string(GITHUB_API_TOKEN))
+    client = GithubClient(
+        api_token=utils.read_file_as_string(GITHUB_API_TOKEN).strip())
     client.per_page = 75
 
     get_pages(func=get_commits, max_pages=2)

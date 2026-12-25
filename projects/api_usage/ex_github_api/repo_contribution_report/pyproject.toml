@@ -1,0 +1,11 @@
+[project]
+name = "repo-contribution-report"
+version = "0.0.1"
+description = "repo-contribution-report"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = [
+    "requests>=2.34.2,<3",
+    "matplotlib>=3.11.2,<4",
+    "plotly>=7.3.0,<8",
+]

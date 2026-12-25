@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>GitHub Contribution Report — $owner/$repo</title>
+    <style>
+        body {
+        {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 20px;
+            color: #111
+        }
+        }
+
+        header {
+        {
+            margin-bottom: 18px
+        }
+        }
+
+        h1 {
+        {
+            font-size: 1.4rem
+        }
+        }
+
+        .summary {
+        {
+            background: #f7f7f7;
+            padding: 12px;
+            border-radius: 6px;
+            display: inline-block
+        }
+        }
+
+        table {
+        {
+            border-collapse: collapse;
+            margin-top: 12px;
+            width: 100%
+        }
+        }
+
+        th, td {
+        {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            text-align: left
+        }
+        }
+
+        th {
+        {
+            background: #fafafa
+        }
+        }
+
+        .chart {
+        {
+            margin-top: 16px
+        }
+        }
+
+        .footer {
+        {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #666
+        }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>📊 GitHub Contribution Report — $owner/$repo</h1>
+    <div class="summary">
+        <div><strong>User:</strong> $username</div>
+        $since_block
+        <div><strong>Additions:</strong> $user_add</div>
+        <div><strong>Deletions:</strong> $user_del</div>
+        <div><strong>Total project changes:</strong> $total_changes</div>
+        <div><strong>User share:</strong> $user_pct%</div>
+    </div>
+</header>
+
+<section class="chart">
+    $chart_html
+</section>
+
+<section class="table">
+    <h2>Top Contributors</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>Username</th>
+            <th style="text-align:right">Additions</th>
+            <th style="text-align:right">Deletions</th>
+        </tr>
+        </thead>
+        <tbody>
+        $table_rows
+        </tbody>
+    </table>
+</section>
+
+<div class="footer">
+    Report generated on $now
+</div>
+</body>
+</html>
